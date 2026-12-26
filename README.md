@@ -7,10 +7,13 @@
 An entry for the [make.fun](https://make.fun) bounty
 [Battery at 12 Percent: The Funniest One-Line Excuse](https://make.fun/bounty/u-anhtan7d123-battery-at-12-percent-the-funniest-one-2b8fbd1d).
 
-`main.py` writes one short excuse, in the battery's own voice, to
-`/output/entry.txt`. The gate accepts UTF-8 text of 1 to 140
-characters; the program validates its line against that limit (and
-a twenty-word punchiness cap) before writing it atomically.
+`main.py` writes one short excuse, spoken by the battery itself,
+to `/output/entry.txt`. The joke is neglect: at 100% nobody looks
+at the battery, but at 12% the owner would cross a city for a
+charger, so this one quits while it still matters. The gate
+accepts UTF-8 text of 1 to 140 characters, and the program checks
+its line against that limit, the 12%/100% contrast, and a
+twenty-five-word punchiness cap before writing it atomically.
 
 Run it with:
 
