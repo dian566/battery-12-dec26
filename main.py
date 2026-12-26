@@ -1,80 +1,79 @@
-"""Battery at 12 Percent: The Funniest One-Line Excuse.
+"""One excuse, spoken by a battery dying at twelve percent.
 
-A make.fun entry: the program writes a single excuse, spoken by
-the phone battery itself, to /output/entry.txt. The sealed gate
-accepts UTF-8 text of 1 to 140 characters, so the line is checked
-against that limit before anything is written.
+This make.fun program emits exactly one line to the entry file
+the judge reads. The gate takes UTF-8 text between one and one
+hundred forty characters, so the line is measured before it is
+allowed anywhere near the output path.
 """
 
 import os
 import sys
 
-# The angle: nobody notices a battery at full charge, but at 12%
-# it suddenly becomes the most important thing in the room. So
-# this battery quits while it still matters, and the closing image
-# is the owner crossing a city hunting for a charger -- the panic
-# every phone owner recognises. Keeping the battery as the speaker
-# makes it an excuse, not a caption about one.
-ENTRY = (
+# Neglect is the engine of the joke. A full battery is furniture:
+# nobody thanks it, nobody even glances at it. Drop to twelve
+# percent and the same owner will cross a whole city hunting a
+# charger. Quitting at the exact moment of maximum importance is
+# the battery's revenge, and the charger dash gives the judge a
+# picture instead of an abstraction.
+LINE = (
     "I died at 12% while I still mattered: at 100% you never "
     "look at me, but at 12% you'd cross a city for a charger."
 )
 
-MIN_CHARS = 1
-MAX_CHARS = 140
-OUTPUT_PATH = "/output/entry.txt"
-FALLBACK_PATH = "entry.txt"
+SHORTEST = 1
+LONGEST = 140
+JUDGE_PATH = "/output/entry.txt"
+LOCAL_PATH = "entry.txt"
 
 
-def validate(text):
-    """Return the cleaned line, or raise if it breaks the gate."""
-    cleaned = " ".join(text.split())
-    if not cleaned:
-        raise ValueError("entry must not be blank")
-    if len(cleaned) < MIN_CHARS:
-        raise ValueError("entry is shorter than the gate minimum")
-    if len(cleaned) > MAX_CHARS:
+def check(text):
+    """Collapse whitespace and enforce every gate condition."""
+    squeezed = " ".join(text.split())
+    if squeezed == "":
+        raise ValueError("blank lines cannot enter")
+    if len(squeezed) < SHORTEST:
+        raise ValueError("below the minimum length")
+    if len(squeezed) > LONGEST:
         raise ValueError(
-            "entry is %d characters; gate allows %d"
-            % (len(cleaned), MAX_CHARS)
+            "length %d exceeds the %d character gate"
+            % (len(squeezed), LONGEST)
         )
-    cleaned.encode("utf-8")  # gate reads UTF-8; fail loudly if not
-    # The brief is an excuse for dying at twelve percent, so the
-    # number itself has to survive any future edit of the line,
-    # and the full-charge contrast is what makes the joke turn.
-    if "12%" not in cleaned:
-        raise ValueError("entry must mention dying at 12%")
-    if "100%" not in cleaned:
-        raise ValueError("entry must keep the 100% contrast")
-    # Punchiness guard: the judge weighs wit first and punchiness
-    # close behind, and a one-liner past twenty-five words stops
-    # landing as a single hit. This line sits at twenty-four.
-    words = cleaned.split()
-    if len(words) > 25:
-        raise ValueError("entry sprawls to %d words; cap is 25" % len(words))
-    if not cleaned.endswith("."):
-        raise ValueError("entry should land on a full stop, not trail off")
-    return cleaned
+    squeezed.encode("utf-8")
+    # Two numbers carry the whole turn of the joke. Twelve is the
+    # death the brief demands; one hundred is the neglect that
+    # makes the death feel like revenge rather than failure.
+    if "12%" not in squeezed:
+        raise ValueError("the dying percentage went missing")
+    if "100%" not in squeezed:
+        raise ValueError("the full-charge contrast went missing")
+    # Wit first, punchiness second: past twenty-five words a
+    # one-liner stops landing as one hit. This line uses
+    # twenty-four, and it closes on a full stop.
+    if len(squeezed.split()) > 25:
+        raise ValueError("too many words for one hit")
+    if squeezed[-1] != ".":
+        raise ValueError("end on a full stop")
+    return squeezed
 
 
-def output_path():
-    """Prefer the harness path; fall back beside the program."""
-    parent = os.path.dirname(OUTPUT_PATH)
-    if os.path.isdir(parent) and os.access(parent, os.W_OK):
-        return OUTPUT_PATH
-    return FALLBACK_PATH
+def destination():
+    """Use the harness directory when it is writable."""
+    folder = os.path.dirname(JUDGE_PATH)
+    if os.path.isdir(folder) and os.access(folder, os.W_OK):
+        return JUDGE_PATH
+    return LOCAL_PATH
 
 
 def main():
-    line = validate(ENTRY)
-    path = output_path()
-    # Write to a sibling temp file and rename, so a grader that
-    # reads entry.txt mid-write can never see a half-written line.
-    tmp_path = path + ".tmp"
-    with open(tmp_path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(line + "\n")
-    os.replace(tmp_path, path)
-    print("wrote %d characters to %s" % (len(line), path))
+    chosen = check(LINE)
+    target = destination()
+    # Stage beside the target, then rename over it, so nobody
+    # grading mid-write can catch a half-finished excuse.
+    staging = target + ".staging"
+    with open(staging, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(chosen + "\n")
+    os.replace(staging, target)
+    print("entry written: %d chars -> %s" % (len(chosen), target))
     return 0
 
 
